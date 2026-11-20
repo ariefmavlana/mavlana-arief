@@ -1,9 +1,37 @@
-// Sumber: metadata repositori publik github.com/ariefmavlana, diaudit 27 September 2026.
-// Hanya proyek yang dapat ditautkan ke repositori publik yang ditampilkan di sini.
 export const projects = [
   {
-    id: 'car-dealer',
+    id: 'celeparty',
     number: '01',
+    title: 'Celeparty',
+    type: 'Website',
+    summary: 'celepartySummary',
+    stack: [],
+    liveUrl: 'https://celeparty.com/',
+    image: '/projects/celeparty.jpg',
+  },
+  {
+    id: 'kadatuan-koffie',
+    number: '02',
+    title: 'Kadatuan Koffie',
+    type: 'Website',
+    summary: 'kadatuanSummary',
+    stack: [],
+    liveUrl: 'https://kadatuan-koffie.vercel.app/',
+    image: '/projects/kadatuan-koffie.jpg',
+  },
+  {
+    id: 'inprime-studio',
+    number: '03',
+    title: 'inPrime Studio',
+    type: 'Website',
+    summary: 'inprimeSummary',
+    stack: [],
+    liveUrl: 'https://inprime-studio.vercel.app/',
+    image: '/projects/inprime-studio.jpg',
+  },
+  {
+    id: 'car-dealer',
+    number: '04',
     title: 'Mavlana Car Dealer',
     type: 'Website',
     year: '2026',
@@ -13,7 +41,7 @@ export const projects = [
   },
   {
     id: 'accounting',
-    number: '02',
+    number: '05',
     title: 'Akuntansi',
     type: 'Full-stack application',
     year: '2026',
@@ -24,7 +52,7 @@ export const projects = [
   },
   {
     id: 'weather',
-    number: '03',
+    number: '06',
     title: 'Mavlana Weather',
     type: 'Web application',
     year: '2025',
@@ -35,7 +63,7 @@ export const projects = [
   },
   {
     id: 'coin',
-    number: '04',
+    number: '07',
     title: 'Mavlana Coin',
     type: 'Web application',
     year: '2026',
@@ -45,7 +73,7 @@ export const projects = [
   },
   {
     id: 'healthcare',
-    number: '05',
+    number: '08',
     title: 'Mavlana Healthcare',
     type: 'Machine learning project',
     year: '2026',
@@ -55,7 +83,7 @@ export const projects = [
   },
   {
     id: 'mjs',
-    number: '06',
+    number: '09',
     title: 'Mastery JavaScript',
     type: 'Learning repository',
     year: '2026',

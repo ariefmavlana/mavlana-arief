@@ -354,3 +354,40 @@
     transition: none;
   }
 }
+
+.gallery-details > .gallery-live-link {
+  display: flex;
+  width: fit-content;
+  margin: 12px auto 0;
+  font: 12px/1.4 var(--mono);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.gallery-card .project-visual > .project-screenshot {
+  background: #20112f;
+}
+.gallery-card-front:has(.project-screenshot)::after {
+  background: none;
+}
+.gallery-page:not(.is-dark),
+.gallery-page:not(.is-dark) .work-gallery {
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 62%, #c9a3e655, transparent 60%),
+    var(--paper);
+}
+.gallery-page:not(.is-dark) .site-header.on-paper,
+.gallery-page:not(.is-dark) .site-header.on-paper .glass-button {
+  color: var(--ink);
+}
+.gallery-page:not(.is-dark) .gallery-heading span,
+.gallery-page:not(.is-dark) .gallery-details > p {
+  color: #665273;
+}
+.gallery-page:not(.is-dark) .gallery-ticks button span {
+  background: #71528480;
+}
+.gallery-page:not(.is-dark) .gallery-ticks button[aria-current] span {
+  background: #7f26b7;
+}

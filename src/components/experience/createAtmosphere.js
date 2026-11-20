@@ -3,11 +3,11 @@ import { createTreePetals } from './createTreePetals'
 
 export function createAtmosphere() {
   const geometry = new THREE.BufferGeometry()
-  const count = 1500
+  const count = 900
   const positions = new Float32Array(count * 3)
   const phases = new Float32Array(count)
   for (let i = 0; i < count; i++) {
-    const nearby = i > 650
+    const nearby = i > 720
     positions[i * 3] = (Math.random() - 0.5) * (nearby ? 45 : 160)
     positions[i * 3 + 1] = Math.random() * 35 - 10
     positions[i * 3 + 2] =
@@ -29,13 +29,13 @@ export function createAtmosphere() {
         p.x+=sin(time*.1+phase*50.)*3.; p.y+=sin(time*.2+phase*20.)*2.;
         vec4 view=modelViewMatrix*vec4(p,1.);
         gl_Position=projectionMatrix*view;
-        gl_PointSize=clamp((phase>.8?7.:2.)*pixelRatio*20./-view.z,1.,12.);
+        gl_PointSize=clamp((phase>.94?4.:1.5)*pixelRatio*20./-view.z,1.,12.);
         glow=phase;
       }`,
     fragmentShader: `
       varying float glow; uniform float night;
       void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;
-        vec3 color=glow>.8?mix(vec3(1.,.70,.97),vec3(1.,.85,.5),night):mix(vec3(.35,.23,.43),vec3(.14,.08,.25),night);
+        vec3 color=glow>.94?mix(vec3(1.,.70,.97),vec3(.83,.72,1.),night):mix(vec3(.35,.23,.43),vec3(.14,.08,.25),night);
         gl_FragColor=sRGBTransferEOTF(vec4(color,(1.-smoothstep(.05,.5,d))*.6));
         #include <colorspace_fragment>
       }`,
@@ -114,7 +114,7 @@ export async function createSakura(gltf, quality) {
   tree.scale.setScalar(50 / tree.branchesMesh.geometry.boundingBox.max.y)
   tree.position.y = -4
   tree.leavesMesh.material.emissive.set('#b36be2')
-  tree.leavesMesh.material.emissiveIntensity = 0.9
+  tree.leavesMesh.material.emissiveIntensity = 0.4
   tree.branchesMesh.material.emissive.set('#603881')
   tree.branchesMesh.material.emissiveIntensity = 0.4
   const leafShader = tree.leavesMesh.material.onBeforeCompile
@@ -141,7 +141,7 @@ export async function createSakura(gltf, quality) {
         #include <emissivemap_fragment>
         float core = smoothstep(.1,.9,texture2D(map,vMapUv,1.).a);
         float breath = .75 + .25 * sin(uTime * (.5 + vLeafPhase * 1.2) + vLeafPhase * 37.);
-        totalEmissiveRadiance *= (.12 + 2.5 * core) * (.5 + 3.5 * pow(vLeafPhase,3.)) * breath;
+        totalEmissiveRadiance *= (.12 + 1.2 * core) * (.5 + 1.5 * pow(vLeafPhase,3.)) * breath;
       `,
         )
   }
@@ -235,8 +235,8 @@ export async function createSakura(gltf, quality) {
         .copy(dayEmissive)
         .lerp(nightEmissive, night)
       tree.leavesMesh.material.emissiveIntensity = THREE.MathUtils.lerp(
-        0.9,
-        1.1,
+        0.4,
+        0.6,
         night,
       )
       light.color.copy(dayLight).lerp(nightLight, night)

@@ -72,6 +72,7 @@ export default function ExperienceWorld({
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFShadowMap
     const bloomTarget = new THREE.WebGLRenderTarget(1, 1, {
+      type: THREE.HalfFloatType,
       samples: quality === 'high' ? 4 : 2,
     })
     const composer = new EffectComposer(renderer, bloomTarget)
@@ -123,6 +124,10 @@ export default function ExperienceWorld({
     const atmosphere = createAtmosphere()
     scene.add(atmosphere)
     const pointer = new THREE.Vector2(10, 10)
+    const pointerRay = new THREE.Raycaster()
+    const pointerPlane = new THREE.Plane()
+    const pointerWorld = new THREE.Vector3(1000, 1000, 1000)
+    const viewDirection = new THREE.Vector3()
     let needsRender = true
     const pointerMove = (event) => {
       const bounds = container.getBoundingClientRect()
@@ -146,7 +151,8 @@ export default function ExperienceWorld({
       previous = performance.now()
     let lastProgress = -1,
       lastNight = -1,
-      lastView = ''
+      lastView = '',
+      lastMotion = null
     const lookAt = new THREE.Vector3()
     const officePath = new THREE.CatmullRomCurve3(
       officePositions.map((position) => new THREE.Vector3(...position)),
@@ -170,8 +176,28 @@ export default function ExperienceWorld({
     const departurePosition = new THREE.Vector3()
     const departureLookAt = new THREE.Vector3()
     const renderedLookAt = new THREE.Vector3()
-    const landmarkPosition = new THREE.Vector3()
     const landmarkLookAt = new THREE.Vector3()
+    const arrivalPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(),
+      new THREE.Vector3(40, 7, 8),
+      new THREE.Vector3(74, 4, 28),
+      new THREE.Vector3(87.8, 2.1, 43.1),
+      new THREE.Vector3(...officePositions[0]),
+    ])
+    const arrivalLookPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(),
+      new THREE.Vector3(70, 4, 25),
+      new THREE.Vector3(89, 2, 48),
+      new THREE.Vector3(110, 1, 58),
+      officeLookPath.getPoint(0),
+    ])
+    const gardenPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(...officePositions[0]),
+      new THREE.Vector3(87.8, 2.1, 43.1),
+      new THREE.Vector3(76, 5, 24),
+      new THREE.Vector3(82, 8, -12),
+      new THREE.Vector3(),
+    ])
     let cameraView = settings.current.view
     let flight = 1
     let intro = introComplete.current ? 1 : 0
@@ -192,7 +218,7 @@ export default function ExperienceWorld({
       const delta = Math.min((now - previous) / 1000, 0.05)
       previous = now
       if (settings.current.motion) time += delta
-      const { story, chapter, outro } = tourState(
+      const { story, pose: chapter, outro } = tourState(
         progress.current,
         settings.current.chapters,
       )
@@ -212,11 +238,14 @@ export default function ExperienceWorld({
       }
       flight = settings.current.motion ? Math.min(1, flight + delta / 1.6) : 1
       const mobile = window.innerWidth <= 640
-      const compact = mobile && container.clientHeight < 700
       const proximity = Math.sin(smoothProgress * Math.PI) ** 2
       const angle = Math.atan2(5.44, 35.66) + smoothProgress * Math.PI * 2
-      const radius =
-        Math.hypot(5.44, 35.66) * (1 - proximity * (mobile ? 0.15 : 0.4))
+      const radius = mobile
+        ? Math.max(
+            36,
+            7 / (Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect * 0.78),
+          )
+        : Math.hypot(5.44, 35.66) * (1 - proximity * 0.4)
       camera.position.set(
         Math.sin(angle) * radius,
         -1.7 - proximity * 5,
@@ -226,16 +255,15 @@ export default function ExperienceWorld({
       const offset = (1 - Math.abs((segment % 2) - 1)) * 5
       lookAt.set(
         0,
-        mobile ? (compact ? -5 : -0.5) : offset,
+        mobile ? 4.5 - radius * (container.clientHeight < 700 ? 0.18 : 0.12) : offset,
         mobile ? -7 : offset,
       )
       if (homeTour && chapter > 4) {
-        const travel = THREE.MathUtils.smootherstep(chapter, 4, 5)
-        officePath.getPoint(0, landmarkPosition)
-        officeLookPath.getPoint(0, landmarkLookAt)
-        camera.position.lerp(landmarkPosition, travel)
-        camera.position.y += Math.sin(travel * Math.PI) * 14
-        lookAt.lerp(landmarkLookAt, travel)
+        const travel = Math.min(chapter - 4, 1)
+        arrivalPath.points[0].copy(camera.position)
+        arrivalLookPath.points[0].copy(lookAt)
+        arrivalPath.getPoint(travel, camera.position)
+        arrivalLookPath.getPoint(travel, lookAt)
       }
       if (settings.current.view === 'about') {
         officePath.getPoint(smoothProgress, camera.position)
@@ -245,7 +273,6 @@ export default function ExperienceWorld({
           lookAt.lerp(officeExitLook, outro)
         }
       } else if (sceneView === 'contact') {
-        landmarkPosition.copy(camera.position)
         landmarkLookAt.copy(lookAt)
         camera.position.set(
           mobile ? 103.2 : 107.1,
@@ -272,9 +299,9 @@ export default function ExperienceWorld({
         }
         lookAt.multiplyScalar(distance).add(camera.position)
         if (homeTour) {
-          const travel = THREE.MathUtils.smootherstep(chapter, 5, 6)
-          camera.position.lerp(landmarkPosition, 1 - travel)
-          camera.position.y += Math.sin(travel * Math.PI) * 14
+          const travel = chapter - 5
+          gardenPath.points[4].copy(camera.position)
+          gardenPath.getPoint(travel, camera.position)
           lookAt.lerp(landmarkLookAt, 1 - travel)
         }
       }
@@ -313,7 +340,6 @@ export default function ExperienceWorld({
       atmosphere.material.uniforms.night.value = night
       atmosphere.material.uniforms.pixelRatio.value = renderer.getPixelRatio()
       if (sculpture) {
-        sculpture.scale.setScalar(compact ? 0.78 : 1)
         sculpture.material.uniforms.time.value = time
         sculpture.material.uniforms.lightDirView.value
           .copy(sun.position)
@@ -323,10 +349,22 @@ export default function ExperienceWorld({
         )
         sculpture.material.uniforms.halfDirView.value.z += 1
         sculpture.material.uniforms.halfDirView.value.normalize()
-        sculpture.material.uniforms.progress.value = smoothProgress
-        if (settings.current.motion)
-          sculpture.material.uniforms.pointer.value.copy(pointer)
-        else sculpture.material.uniforms.pointer.value.set(10, 10)
+        pointerWorld.set(1000, 1000, 1000)
+        if (
+          settings.current.motion &&
+          Math.abs(pointer.x) <= 1 &&
+          Math.abs(pointer.y) <= 1
+        ) {
+          camera.getWorldDirection(viewDirection)
+          pointerPlane.setFromNormalAndCoplanarPoint(
+            viewDirection,
+            sculpture.position,
+          )
+          pointerRay.setFromCamera(pointer, camera)
+          if (pointerRay.ray.intersectPlane(pointerPlane, pointerWorld)) {
+            sculpture.worldToLocal(pointerWorld)
+          }
+        }
         sculpture.material.uniforms.pixelRatio.value = renderer.getPixelRatio()
         sculpture.rotation.y =
           Math.sin(time / 12) * THREE.MathUtils.degToRad(0.8)
@@ -336,23 +374,41 @@ export default function ExperienceWorld({
       const changed =
         Math.abs(progress.current - lastProgress) > 0.0001 ||
         night !== lastNight ||
-        settings.current.view !== lastView
+        settings.current.view !== lastView ||
+        settings.current.motion !== lastMotion
       if (
         (settings.current.motion || needsRender || changed) &&
         container.getBoundingClientRect().bottom > 0 &&
         !document.hidden
       ) {
-        if (sceneView === 'contact') {
-          bloom.strength = THREE.MathUtils.lerp(0.3, 0.12, night)
-          composer.render(delta)
-        } else renderer.render(scene, camera)
+        if (sculpture) {
+          sculpture.material.uniforms.positions.value =
+            sculpture.userData.simulation.update(
+              delta,
+              time,
+              smoothProgress,
+              settings.current.motion,
+              pointerWorld,
+            )
+        }
+        const garden = homeTour
+          ? THREE.MathUtils.smoothstep(chapter, 5, 6)
+          : Number(sceneView === 'contact')
+        bloom.strength = THREE.MathUtils.lerp(
+          0.08,
+          THREE.MathUtils.lerp(0.12, 0.08, night),
+          garden,
+        )
+        composer.render(delta)
         needsRender = false
         lastProgress = progress.current
         lastNight = night
         lastView = settings.current.view
+        lastMotion = settings.current.motion
       }
     }
     const release = () => {
+      sculpture?.userData.simulation.dispose()
       landscape?.dispose()
       sakura?.dispose()
       scene.traverse((object) => {
@@ -377,7 +433,7 @@ export default function ExperienceWorld({
         loadingStarted = true
         return Promise.all([
           createLandscape({ scene, manager, gltf, ktx, quality }),
-          createSculpture(gltf, quality),
+          createSculpture(gltf, quality, renderer),
           createSakura(gltf, quality),
         ])
       })

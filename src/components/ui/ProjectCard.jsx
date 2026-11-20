@@ -24,7 +24,7 @@ const ProjectCard = ({ project, preview = false }) => {
         </span>
       </Visual>
       <div className="project-meta">
-        <span>{project.stack.join(' / ')}</span>
+        <span>{project.stack.join(' / ') || t(project.type)}</span>
         <span>{project.year}</span>
       </div>
       <div className="project-title-row">
@@ -33,10 +33,12 @@ const ProjectCard = ({ project, preview = false }) => {
       </div>
       <p className="project-summary">{t(project.summary)}</p>
       <div className="project-links">
-        <a href={project.repository} target="_blank" rel="noreferrer">
-          {t('Lihat kode')}
-          <ArrowUpRight size={13} />
-        </a>
+        {project.repository && (
+          <a href={project.repository} target="_blank" rel="noreferrer">
+            {t('Lihat kode')}
+            <ArrowUpRight size={13} />
+          </a>
+        )}
         {project.secondaryRepository && (
           <a
             href={project.secondaryRepository}
@@ -48,7 +50,7 @@ const ProjectCard = ({ project, preview = false }) => {
         )}
         {project.liveUrl && (
           <a href={project.liveUrl} target="_blank" rel="noreferrer">
-            {t('Coba aplikasi')}
+            {t('Visit website')}
             <ArrowUpRight size={13} />
           </a>
         )}

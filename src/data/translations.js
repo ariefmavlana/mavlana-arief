@@ -1,4 +1,18 @@
 export const translations = {
+  Website: ['Situs web', 'Website'],
+  celepartySummary: [
+    'Platform untuk pemesanan tiket acara, penyewaan perlengkapan, dan pencarian jasa vendor dalam satu tempat.',
+    'A platform for event tickets, equipment rental, and vendor services in one place.',
+  ],
+  kadatuanSummary: [
+    'Situs merek kopi Java Preanger yang memperkenalkan produk, asal-usul kopi, dan praktik pertanian berkelanjutan.',
+    'A Java Preanger coffee brand website presenting its products, coffee origins, and sustainable farming practices.',
+  ],
+  inprimeSummary: [
+    'Portofolio studio fotografi dan film yang menampilkan karya pilihan, profil studio, serta layanan produksi visual.',
+    'A photography and film studio portfolio featuring selected work, the studio, and its visual production services.',
+  ],
+  'Website preview': ['Pratinjau situs', 'Website preview'],
   servicesStatement: [
     'Saya merancang dan membangun aplikasi web, mulai dari memahami kebutuhan, menyusun antarmuka, hingga menghubungkan data dan layanan yang diperlukan.',
     'I design and build web applications, from understanding requirements and creating interfaces to connecting the data and services they need.',
@@ -237,8 +251,8 @@ export const translations = {
   ],
   'Setiap halaman proyek memiliki tautan ke repositori GitHub. Beberapa proyek juga memiliki aplikasi publik yang bisa langsung dicoba.':
     [
-      'Setiap halaman proyek memuat tautan ke repositori GitHub. Beberapa proyek juga menyediakan aplikasi yang dapat dicoba langsung.',
-      'Each project page links to its GitHub repository. Some projects also have a public demo.',
+      'Setiap halaman proyek memuat tautan ke situs yang sudah dipublikasikan atau repositori kode yang tersedia untuk umum.',
+      'Each project page links to a published website or a publicly available code repository.',
     ],
   'Bagaimana menentukan biaya dan waktu?': [
     'Bagaimana biaya dan waktu pengerjaan ditentukan?',
@@ -350,8 +364,8 @@ export const translations = {
   'Contact Arief': ['Hubungi Arief', 'Contact Arief'],
   'Jelajahi enam proyek, dari katalog kendaraan, akuntansi, dan cuaca hingga eksplorasi machine learning.':
     [
-      'Jelajahi enam proyek: katalog kendaraan, akuntansi, cuaca, aset kripto, machine learning, dan pembelajaran JavaScript.',
-      'Explore six projects covering vehicle catalogues, accounting, weather, cryptocurrency, machine learning, and learning JavaScript.',
+      'Jelajahi situs dan aplikasi yang saya buat, dari layanan acara dan portofolio studio hingga aplikasi web dan eksperimen machine learning.',
+      'Explore my websites and applications, from event services and a studio portfolio to web applications and machine learning experiments.',
     ],
   'Arief menggunakan TypeScript, JavaScript, React, Next.js, Tailwind CSS, Node.js, Python, PostgreSQL, dan Cloudflare.':
     [

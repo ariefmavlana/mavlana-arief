@@ -39,9 +39,9 @@ export const heroSlides = {
       },
       {
         lead: 'Lihat',
-        lines: 'HASILNYA.\nKENALI SAYA.\nMARI BICARA.',
+        lines: 'HASIL KARYA\nSAYA.',
         caption:
-          'LANJUTKAN KE BAWAH\nPROYEK, PROFIL, TEKNOLOGI,\nDAN KONTAK DALAM SATU ALUR.',
+          'KARYA PILIHAN\nSITUS DAN APLIKASI YANG SAYA BANGUN,\nBESERTA TAUTAN UNTUK MENJELAJAHINYA.',
       },
     ],
     about: [
@@ -110,9 +110,9 @@ export const heroSlides = {
       },
       {
         lead: 'See',
-        lines: 'THE WORK.\nMEET ME.\nLET’S TALK.',
+        lines: 'WHAT I’VE\nBUILT.',
         caption:
-          'CONTINUE SCROLLING\nPROJECTS, BACKGROUND, TECHNOLOGIES,\nAND CONTACT, ALL BELOW.',
+          'SELECTED WORK\nWEBSITES AND APPLICATIONS I’VE BUILT,\nWITH LINKS TO EXPLORE THEM.',
       },
     ],
     about: [

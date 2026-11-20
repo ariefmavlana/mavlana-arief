@@ -35,3 +35,18 @@ test('reverse scrolling restores the same chapter and text', () => {
   assert.deepEqual(tourState(-1, 5), tourState(0, 5))
   assert.deepEqual(tourState(2, 5), tourState(1, 5))
 })
+
+test('camera holds at reading stops and travels monotonically between them', () => {
+  let previous = 0
+  for (let i = 0; i <= 1000; i++) {
+    const { pose } = tourState(i / 1000, 7)
+    assert.ok(pose >= previous && pose <= 6)
+    previous = pose
+  }
+  for (let index = 0; index < 7; index++) {
+    for (const offset of [-0.15, 0, 0.15]) {
+      const { pose } = tourState(((index + offset) / 6) * STORY_END, 7)
+      assert.ok(Math.abs(pose - index) < 1e-10)
+    }
+  }
+})

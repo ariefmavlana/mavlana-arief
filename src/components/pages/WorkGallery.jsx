@@ -167,12 +167,23 @@ export default function WorkGallery() {
       </div>
       <div className="gallery-details" aria-live="polite" aria-atomic="true">
         <p className="eyebrow">
-          {selected.stack.join(' / ')} · {selected.year}
+          {selected.stack.join(' / ') || t(selected.type)}
+          {selected.year && ` · ${selected.year}`}
         </p>
         <a data-page href={`/projects/${selected.id}`}>
           {selected.title}
           <ArrowUpRight size={20} />
         </a>
+        {selected.liveUrl && (
+          <a
+            className="gallery-live-link"
+            href={selected.liveUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t('Visit website')} <ArrowUpRight size={14} />
+          </a>
+        )}
       </div>
       <div className="gallery-controls">
         <div

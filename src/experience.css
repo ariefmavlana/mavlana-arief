@@ -1595,3 +1595,20 @@ html::-webkit-scrollbar {
     font-size: clamp(64px, 6.67vw, 96px);
   }
 }
+
+@media (min-width: 1025px) {
+  .experience-home .hero-panel-7 .hero-content {
+    left: auto;
+    top: 32%;
+    bottom: auto;
+    width: 40%;
+  }
+  .experience-home .hero-panel-7 .hero-heading {
+    display: block;
+    font-size: clamp(64px, 6.67vw, 96px);
+  }
+  .experience-home .hero-panel-7 .hero-heading > span {
+    display: block;
+    padding-top: 0;
+  }
+}

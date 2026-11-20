@@ -27,7 +27,9 @@ export default function ProjectDetail({ slug }) {
           {t('SELECTED WORK /')} {project.year}
         </p>
         <h1 className="editorial-heading">{project.title}</h1>
-        <span className="eyebrow">{project.stack.join(' / ')}</span>
+        <span className="eyebrow">
+          {project.stack.join(' / ') || t(project.type)}
+        </span>
       </div>
       <div className="project-page-hero">
         <ProjectCard project={project} preview />
@@ -41,28 +43,34 @@ export default function ProjectDetail({ slug }) {
         <div>
           <p className="body-lead">{t(project.summary)}</p>
           <dl>
-            <div>
-              <dt>{t('YEAR')}</dt>
-              <dd>{project.year}</dd>
-            </div>
-            <div>
-              <dt>{t('TECHNOLOGIES')}</dt>
-              <dd>{project.stack.join(', ')}</dd>
-            </div>
+            {project.year && (
+              <div>
+                <dt>{t('YEAR')}</dt>
+                <dd>{project.year}</dd>
+              </div>
+            )}
+            {project.stack.length > 0 && (
+              <div>
+                <dt>{t('TECHNOLOGIES')}</dt>
+                <dd>{project.stack.join(', ')}</dd>
+              </div>
+            )}
             <div>
               <dt>{t('PROJECT')}</dt>
               <dd>{project.title}</dd>
             </div>
           </dl>
-          <a
-            className="pill-link"
-            href={project.repository}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {t('Explore source code')}
-            <ArrowUpRight size={16} />
-          </a>
+          {project.repository && (
+            <a
+              className="pill-link"
+              href={project.repository}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('Explore source code')}
+              <ArrowUpRight size={16} />
+            </a>
+          )}
           {project.liveUrl && (
             <a
               className="pill-link"

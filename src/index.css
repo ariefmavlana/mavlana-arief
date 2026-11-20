@@ -1025,3 +1025,9 @@ body:has(.menu-dialog[open]) {
     transform: none;
   }
 }
+
+.project-visual > .project-screenshot {
+  object-fit: contain;
+  object-position: center;
+  background: #f5f3ed;
+}

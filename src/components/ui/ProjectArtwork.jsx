@@ -15,6 +15,18 @@ const icons = {
 export default function ProjectArtwork({ project }) {
   const { t } = useLanguage()
   const Icon = icons[project.id]
+  if (project.image)
+    return (
+      <img
+        className="project-screenshot"
+        draggable={false}
+        src={project.image}
+        alt={`${t('Website preview')}: ${project.title}`}
+        loading="lazy"
+        width="1440"
+        height="900"
+      />
+    )
   if (images[project.id])
     return (
       <>
