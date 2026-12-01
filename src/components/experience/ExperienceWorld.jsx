@@ -69,9 +69,13 @@ export default function ExperienceWorld({
       onError(error)
       return
     }
-    renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, quality === 'high' ? 1.5 : 1),
+    const maxPixelRatio = Math.min(
+      window.devicePixelRatio,
+      quality === 'high' ? 1.5 : 1,
     )
+    const minPixelRatio = Math.min(maxPixelRatio, 0.75)
+    let pixelRatio = maxPixelRatio
+    renderer.setPixelRatio(pixelRatio)
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.LinearToneMapping
     renderer.shadowMap.enabled = true
@@ -83,10 +87,14 @@ export default function ExperienceWorld({
       samples: quality === 'high' ? 4 : 2,
     })
     const composer = new EffectComposer(renderer, bloomTarget)
-    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.08, 0.3, 0.75)
+    // The bloom is barely visible, so low quality skips its ~13 full-screen passes.
+    const bloom =
+      quality === 'high'
+        ? new UnrealBloomPass(new THREE.Vector2(1, 1), 0.08, 0.3, 0.75)
+        : null
     const output = new OutputPass()
     composer.addPass(new RenderPass(scene, camera))
-    composer.addPass(bloom)
+    if (bloom) composer.addPass(bloom)
     composer.addPass(output)
     container.appendChild(renderer.domElement)
     const manager = new THREE.LoadingManager()
@@ -226,12 +234,39 @@ export default function ExperienceWorld({
     const daySun = sun.color.clone()
     const nightSun = new THREE.Color('#9070c5')
     let night = settings.current.dark ? 1 : 0
+    let warmUp = 2
+    let sampleTime = 0
+    let sampleFrames = 0
+    // Trade resolution for frame rate on GPUs that cannot hold ~45 fps. It only
+    // steps down: a ratio that proved too slow is never retried, which would
+    // otherwise flip-flop and reallocate the render targets every second.
+    const adaptResolution = (elapsed) => {
+      if (!settings.current.ready || pixelRatio === minPixelRatio) return
+      // Skip the first seconds, when shader compilation stalls a few frames.
+      if (warmUp > 0) {
+        warmUp -= elapsed
+        return
+      }
+      sampleTime += Math.min(elapsed, 0.25)
+      sampleFrames++
+      if (sampleTime < 2) return
+      const slow = sampleTime / sampleFrames > 1 / 45
+      sampleTime = 0
+      sampleFrames = 0
+      if (!slow) return
+      pixelRatio = Math.max(minPixelRatio, pixelRatio - 0.125)
+      renderer.setPixelRatio(pixelRatio)
+      composer.setPixelRatio(pixelRatio)
+      needsRender = true
+    }
     const animate = (now) => {
       if (disposed) return
       frame = requestAnimationFrame(animate)
-      const delta = Math.min((now - previous) / 1000, 0.05)
+      const elapsed = (now - previous) / 1000
+      const delta = Math.min(elapsed, 0.05)
       previous = now
       if (!onScreen || document.hidden) return
+      adaptResolution(elapsed)
       if (settings.current.motion) time += delta
       const { story, pose: chapter, outro } = tourState(
         progress.current,
@@ -405,11 +440,14 @@ export default function ExperienceWorld({
         const garden = homeTour
           ? THREE.MathUtils.smoothstep(chapter, 5, 6)
           : Number(sceneView === 'contact')
-        bloom.strength = THREE.MathUtils.lerp(
-          0.08,
-          THREE.MathUtils.lerp(0.12, 0.08, night),
-          garden,
-        )
+        if (bloom)
+          bloom.strength = THREE.MathUtils.lerp(
+            0.08,
+            THREE.MathUtils.lerp(0.12, 0.08, night),
+            garden,
+          )
+        // Only continuous rendering may reuse last frame's reflection.
+        landscape?.setReflectionThrottle(settings.current.motion)
         renderer.shadowMap.needsUpdate = true
         composer.render(delta)
         needsRender = false
@@ -434,7 +472,7 @@ export default function ExperienceWorld({
       })
       draco.dispose()
       if (loadingStarted) ktx.dispose()
-      bloom.dispose()
+      bloom?.dispose()
       output.dispose()
       composer.dispose()
       renderer.dispose()
