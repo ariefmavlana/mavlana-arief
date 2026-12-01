@@ -13,6 +13,7 @@ export default function Hero({
   dark,
   quality,
   onProgress,
+  onLoadStart,
   onReady,
   onError,
   failure,
@@ -89,6 +90,7 @@ export default function Hero({
             motion={motion}
             quality={quality}
             onProgress={onProgress}
+            onLoadStart={onLoadStart}
             onReady={onReady}
             onError={onError}
             view={view}

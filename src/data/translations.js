@@ -249,7 +249,7 @@ export const translations = {
     'Di mana saya bisa melihat kode proyek?',
     'Where can I find the source code?',
   ],
-  'Setiap halaman proyek memiliki tautan ke repositori GitHub. Beberapa proyek juga memiliki aplikasi publik yang bisa langsung dicoba.':
+  'Setiap halaman proyek memuat tautan ke situs yang sudah dipublikasikan atau repositori kode yang tersedia untuk umum.':
     [
       'Setiap halaman proyek memuat tautan ke situs yang sudah dipublikasikan atau repositori kode yang tersedia untuk umum.',
       'Each project page links to a published website or a publicly available code repository.',
@@ -362,7 +362,7 @@ export const translations = {
   'Explore projects': ['Lihat proyek', 'Explore projects'],
   'Meet Arief': ['Kenali Arief', 'Meet Arief'],
   'Contact Arief': ['Hubungi Arief', 'Contact Arief'],
-  'Jelajahi enam proyek, dari katalog kendaraan, akuntansi, dan cuaca hingga eksplorasi machine learning.':
+  'Jelajahi situs dan aplikasi yang saya buat, dari layanan acara dan portofolio studio hingga aplikasi web dan eksperimen machine learning.':
     [
       'Jelajahi situs dan aplikasi yang saya buat, dari layanan acara dan portofolio studio hingga aplikasi web dan eksperimen machine learning.',
       'Explore my websites and applications, from event services and a studio portfolio to web applications and machine learning experiments.',

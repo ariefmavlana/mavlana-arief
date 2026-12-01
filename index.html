@@ -3,8 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#a88bd3" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f5efff" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply the saved theme before the app loads to avoid a light flash in dark mode.
+      try {
+        const saved = localStorage.getItem('arief-theme')
+        const dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) {
+          document.documentElement.dataset.theme = 'dark'
+          document.querySelector('meta[name="theme-color"]').content = '#121212'
+        }
+      } catch {
+        // Storage can be unavailable; the app applies the theme after loading.
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -13,6 +26,7 @@
     <meta name="description" content="Portofolio Arief Maulana, full-stack developer dari Bandung. Telusuri karya web, proyek machine learning, dan repositori publik GitHub." />
     <meta name="author" content="Arief Maulana" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="google-site-verification" content="HmM8Rk3g-1a8IV-N6PDIdEkKGm_Wv7pNhzrNdq74_fM" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="Arief Maulana — Portfolio" />

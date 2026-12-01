@@ -2,9 +2,9 @@ import { CarFront, Code2, ChartNoAxesCombined } from 'lucide-react'
 import { useLanguage } from '../../utils/language'
 
 const images = {
-  weather: '/projects/weather.png',
-  coin: '/projects/coin.png',
-  healthcare: '/projects/healthcare.png',
+  weather: '/projects/weather.jpg',
+  coin: '/projects/coin.jpg',
+  healthcare: '/projects/healthcare.jpg',
 }
 const icons = {
   'car-dealer': CarFront,

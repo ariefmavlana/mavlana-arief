@@ -27,7 +27,9 @@ export default function Navbar({
   const menu = useRef(null)
   const settingsPanel = useRef(null)
   const [settings, setSettings] = useState(false)
-  const [onPaper, setOnPaper] = useState(false)
+  const [heroBehind, setHeroBehind] = useState(false)
+  const onPaper =
+    heroBehind || !['/', '/about', '/contact'].includes(path)
   useEffect(() => {
     if (!settings) return
     const closeOutside = (event) => {
@@ -47,14 +49,15 @@ export default function Navbar({
     }
   }, [settings])
   useEffect(() => {
-    const checkSection = () =>
-      setOnPaper(
-        (document.querySelector('.experience')?.getBoundingClientRect()
-          .bottom ?? 0) < 70,
-      )
-    checkSection()
-    window.addEventListener('scroll', checkSection, { passive: true })
-    return () => window.removeEventListener('scroll', checkSection)
+    const hero = document.querySelector('.experience')
+    if (!hero) return
+    // The header switches to paper once the hero's bottom passes under its 70px height.
+    const observer = new IntersectionObserver(
+      ([entry]) => setHeroBehind(!entry.isIntersecting),
+      { rootMargin: '-70px 0px 0px 0px' },
+    )
+    observer.observe(hero)
+    return () => observer.disconnect()
   }, [path])
   const controls = (
     <div className="settings-controls">
