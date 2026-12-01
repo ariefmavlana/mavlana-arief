@@ -541,9 +541,8 @@ body {
     padding: 12px 14px;
     border-radius: 60px;
     color: white;
-    background: linear-gradient(105deg, #64568985, #b873edb8);
+    background: linear-gradient(105deg, #645689d9, #b873edeb);
     border: 1px solid #fff6;
-    backdrop-filter: blur(16px);
     box-shadow: inset 0 0 12px #fff3;
   }
   .mobile-dock button {

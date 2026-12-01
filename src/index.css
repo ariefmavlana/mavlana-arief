@@ -213,8 +213,7 @@ a:focus-visible,
   border: 1px solid #fff6;
   border-radius: 40px;
   box-shadow: inset 0 0 14px #fff2;
-  background: #d6b6ff1a;
-  backdrop-filter: blur(8px);
+  background: #d6b6ff33;
   transition: background 0.25s;
 }
 .glass-button:hover {

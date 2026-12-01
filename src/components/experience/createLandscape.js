@@ -127,6 +127,19 @@ export async function createLandscape({ scene, manager, gltf, ktx, quality }) {
     normalMap0: normal1,
     normalMap1: normal2,
   })
+  // The reflection re-renders the whole scene. While frames render back to back,
+  // refresh it on alternate frames; a skipped frame is corrected by the next one.
+  const renderReflection = water.onBeforeRender
+  let throttleReflection = false
+  let skippedReflection = false
+  water.onBeforeRender = (renderer, scene, camera) => {
+    if (throttleReflection && !skippedReflection) {
+      skippedReflection = true
+      return
+    }
+    skippedReflection = false
+    renderReflection(renderer, scene, camera)
+  }
   water.rotation.x = -Math.PI / 2
   water.position.y = waterLevel
   Object.assign(water.material.uniforms, {
@@ -395,6 +408,9 @@ export async function createLandscape({ scene, manager, gltf, ktx, quality }) {
       duck.scene.position.x = -3 + Math.sin(time * 0.04) * 7
       duck.scene.position.z = 4 + Math.cos(time * 0.04) * 4
       duck.scene.rotation.y = -time * 0.04
+    },
+    setReflectionThrottle(enabled) {
+      throttleReflection = enabled
     },
     dispose() {
       heightTexture.dispose()
