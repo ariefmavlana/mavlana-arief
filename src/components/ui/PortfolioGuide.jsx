@@ -32,7 +32,7 @@ export default function PortfolioGuide({ dialogRef: dialog }) {
       }
     if (/project|proyek|karya|work/.test(query))
       return {
-        text: 'Jelajahi enam proyek, dari katalog kendaraan, akuntansi, dan cuaca hingga eksplorasi machine learning.',
+        text: 'Jelajahi situs dan aplikasi yang saya buat, dari layanan acara dan portofolio studio hingga aplikasi web dan eksperimen machine learning.',
         href: '/projects',
         label: 'Explore projects',
       }

@@ -65,15 +65,26 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const [loading, setLoading] = useState(0)
   const [failure, setFailure] = useState('')
+  const [audioFailure, setAudioFailure] = useState(false)
   const [path, setPath] = useState(window.location.pathname)
   const audio = useRef(null)
   const guide = useRef(null)
   const markReady = useCallback(() => setReady(true), [])
+  const startLoading = useCallback(() => {
+    setReady(false)
+    setLoading(0)
+    setFailure('')
+  }, [])
   const reportError = useCallback((error) => {
     console.error('The 3D experience could not load:', error)
     setFailure('sceneError')
     setReady(true)
   }, [])
+  useEffect(() => {
+    if (!audioFailure) return
+    const timer = setTimeout(() => setAudioFailure(false), 4000)
+    return () => clearTimeout(timer)
+  }, [audioFailure])
   useEffect(() => {
     const restorePage = () => {
       setPath(window.location.pathname)
@@ -103,9 +114,10 @@ export default function App() {
       try {
         await audio.current.play()
         setSound(true)
+        setAudioFailure(false)
       } catch {
         setSound(false)
-        setFailure('audioError')
+        setAudioFailure(true)
       }
     } else {
       audio.current.pause()
@@ -146,6 +158,7 @@ export default function App() {
                 dark={dark}
                 quality={quality}
                 onProgress={setLoading}
+                onLoadStart={startLoading}
                 onReady={markReady}
                 onError={reportError}
                 failure={failure ? t(failure) : ''}
@@ -194,6 +207,11 @@ export default function App() {
             )}
           </main>
           {path !== '/projects' && <Footer path={path} />}
+          {audioFailure && (
+            <p className="experience-error audio-error" role="status">
+              {t('audioError')}
+            </p>
+          )}
           <PortfolioGuide dialogRef={guide} />
         </div>
       </div>

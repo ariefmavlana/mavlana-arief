@@ -33,6 +33,7 @@ export default function ExperienceWorld({
   motion,
   quality,
   onProgress,
+  onLoadStart,
   onReady,
   onError,
   view = 'home',
@@ -48,6 +49,7 @@ export default function ExperienceWorld({
 
   useEffect(() => {
     const container = host.current
+    onLoadStart()
     let disposed = false
     let loadingStarted = false
     let landscape, sculpture, sakura, frame, renderer
@@ -55,9 +57,12 @@ export default function ExperienceWorld({
     scene.background = new THREE.Color('#b8a8e8')
     scene.fog = new THREE.Fog('#b8a8e8', 100, 550)
     const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 3000)
+    // The water shader only samples its reflection, so skip Water2's refraction pass.
+    camera.userData.refractor = true
     try {
+      // The composer target is multisampled; the canvas only receives the final pass.
       renderer = new THREE.WebGLRenderer({
-        antialias: quality === 'high',
+        antialias: false,
         powerPreference: 'high-performance',
       })
     } catch (error) {
@@ -71,6 +76,8 @@ export default function ExperienceWorld({
     renderer.toneMapping = THREE.LinearToneMapping
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFShadowMap
+    // Render shadows once per frame instead of again inside the water reflection pass.
+    renderer.shadowMap.autoUpdate = false
     const bloomTarget = new THREE.WebGLRenderTarget(1, 1, {
       type: THREE.HalfFloatType,
       samples: quality === 'high' ? 4 : 2,
@@ -137,6 +144,7 @@ export default function ExperienceWorld({
       )
     }
     const resize = () => {
+      if (!container.clientWidth || !container.clientHeight) return
       camera.aspect = container.clientWidth / container.clientHeight
       camera.updateProjectionMatrix()
       renderer.setSize(container.clientWidth, container.clientHeight)
@@ -146,6 +154,12 @@ export default function ExperienceWorld({
     resize()
     const resizeObserver = new ResizeObserver(resize)
     resizeObserver.observe(container)
+    let onScreen = true
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting
+      needsRender = true
+    })
+    visibilityObserver.observe(container)
     window.addEventListener('pointermove', pointerMove, { passive: true })
     let time = 0,
       previous = performance.now()
@@ -217,6 +231,7 @@ export default function ExperienceWorld({
       frame = requestAnimationFrame(animate)
       const delta = Math.min((now - previous) / 1000, 0.05)
       previous = now
+      if (!onScreen || document.hidden) return
       if (settings.current.motion) time += delta
       const { story, pose: chapter, outro } = tourState(
         progress.current,
@@ -376,11 +391,7 @@ export default function ExperienceWorld({
         night !== lastNight ||
         settings.current.view !== lastView ||
         settings.current.motion !== lastMotion
-      if (
-        (settings.current.motion || needsRender || changed) &&
-        container.getBoundingClientRect().bottom > 0 &&
-        !document.hidden
-      ) {
+      if (settings.current.motion || needsRender || changed) {
         if (sculpture) {
           sculpture.material.uniforms.positions.value =
             sculpture.userData.simulation.update(
@@ -399,6 +410,7 @@ export default function ExperienceWorld({
           THREE.MathUtils.lerp(0.12, 0.08, night),
           garden,
         )
+        renderer.shadowMap.needsUpdate = true
         composer.render(delta)
         needsRender = false
         lastProgress = progress.current
@@ -460,11 +472,12 @@ export default function ExperienceWorld({
       disposed = true
       cancelAnimationFrame(frame)
       resizeObserver.disconnect()
+      visibilityObserver.disconnect()
       window.removeEventListener('pointermove', pointerMove)
       renderer.domElement.remove()
       if (!loadingStarted || (landscape && sculpture)) release()
     }
-  }, [quality, onProgress, onReady, onError, progress])
+  }, [quality, onProgress, onLoadStart, onReady, onError, progress])
 
   return <div ref={host} className="world-canvas" aria-hidden="true" />
 }

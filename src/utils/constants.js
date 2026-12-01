@@ -11,12 +11,3 @@ export const PERSONAL_INFO = {
   x: 'https://x.com/ariefmavvlana',
   bio: 'Saya merancang dan membangun aplikasi web melalui proses yang terstruktur—dari memahami kebutuhan produk hingga mengimplementasikan antarmuka, layanan backend, dan integrasi yang relevan.'
 }
-
-export const NAV_LINKS = [
-  { id: 'home', label: 'Beranda' },
-  { id: 'about', label: 'Tentang' },
-  { id: 'activity', label: 'Aktivitas' },
-  { id: 'projects', label: 'Karya' },
-  { id: 'skills', label: 'Keahlian' },
-  { id: 'services', label: 'Kolaborasi' },
-]

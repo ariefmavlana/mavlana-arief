@@ -14,7 +14,7 @@ const questions = [
   ],
   [
     'Di mana saya bisa melihat kode proyek?',
-    'Setiap halaman proyek memiliki tautan ke repositori GitHub. Beberapa proyek juga memiliki aplikasi publik yang bisa langsung dicoba.',
+    'Setiap halaman proyek memuat tautan ke situs yang sudah dipublikasikan atau repositori kode yang tersedia untuk umum.',
   ],
   [
     'Bagaimana menentukan biaya dan waktu?',
